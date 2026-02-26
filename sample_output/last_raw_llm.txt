@@ -1,0 +1,8 @@
+{
+  "part": "plate",
+  "features": [
+    {"type":"sketch_rectangle","length":100,"width":30},
+    {"type":"extrude","thickness":20},
+    {"type":"hole","diameter":10,"position":{"type":"xy","x":15,"y":20}}
+  ]
+}

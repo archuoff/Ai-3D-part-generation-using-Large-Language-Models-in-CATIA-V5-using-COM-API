@@ -1,0 +1,25 @@
+[
+  {
+    "rule": "Min Thickness",
+    "status": "Pass",
+    "value": 20
+  },
+  {
+    "rule": "Hole Edge \u2265 2\u00d7Dia",
+    "status": "Auto-fixed",
+    "new_position": [
+      20.0,
+      10.0
+    ]
+  },
+  {
+    "rule": "Aspect Ratio (L/W <= 5)",
+    "status": "Pass",
+    "ratio": 3.33
+  },
+  {
+    "rule": "Volume/Mass Estimation",
+    "volume_mm3": 60000.0,
+    "mass_g": 470.99999999999994
+  }
+]

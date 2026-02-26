@@ -1,0 +1,103 @@
+' ==============================================
+' CATIA V5 CATScript — Plate + Pad + Pocket Holes (auto-generated)
+' ==============================================
+Sub CATMain()
+
+  ' ----- Parameters extracted from JSON -----
+  Dim baseL, baseW, thk
+  baseL = 100.0
+  baseW = 30.0
+  thk   = 20.0
+  ' holes: array of [x, y, dia]
+  Dim holes(0, 2)
+  holes(0,0) = 20.0
+  holes(0,1) = 10.0
+  holes(0,2) = 10.0
+
+  ' Ensure CATIA
+  Dim CATIA
+  On Error Resume Next
+  Set CATIA = GetObject(, "CATIA.Application")
+  If Err.Number <> 0 Then
+    Set CATIA = CreateObject("CATIA.Application")
+    Err.Clear
+  End If
+  On Error GoTo 0
+  CATIA.Visible = True
+
+  ' New Part
+  Dim partDocument
+  Set partDocument = CATIA.Documents.Add("Part")
+  Dim part : Set part = partDocument.Part
+  Dim shapeFactory : Set shapeFactory = part.ShapeFactory
+
+  ' ====== Use PartBody (solid body) ======
+  Dim body1
+  On Error Resume Next
+  Set body1 = part.MainBody
+  If body1 Is Nothing Then Set body1 = part.Bodies.Item("PartBody")
+  On Error GoTo 0
+  If body1 Is Nothing Then
+    Set body1 = part.Bodies.Add()
+    body1.Name = "PartBody"
+  End If
+  part.InWorkObject = body1
+
+  Dim XY : Set XY = part.OriginElements.PlaneXY
+
+  ' =======================
+  ' 1) SKETCH on PartBody: rectangle (4 lines)
+  ' =======================
+  Dim sketches1 : Set sketches1 = body1.Sketches
+  Dim skRect, f2d
+  Set skRect = sketches1.Add(XY)
+  Set f2d = skRect.OpenEdition()
+
+  Dim x0, y0, x1, y1
+  x0 = 0 : y0 = 0
+  x1 = baseL : y1 = baseW
+
+  Dim L1, L2, L3, L4
+  Set L1 = f2d.CreateLine(x0, y0, x1, y0)  ' bottom
+  Set L2 = f2d.CreateLine(x1, y0, x1, y1)  ' right
+  Set L3 = f2d.CreateLine(x1, y1, x0, y1)  ' top
+  Set L4 = f2d.CreateLine(x0, y1, x0, y0)  ' left
+
+  skRect.CloseEdition
+  part.Update
+
+  ' =======================
+  ' 2) PAD from that sketch
+  ' =======================
+  Dim pad1
+  Set pad1 = shapeFactory.AddNewPad(skRect, thk)
+  part.Update
+
+  ' =======================
+  ' 3) For each hole: circle sketch + pocket cut
+  ' =======================
+  Dim i
+  For i = 0 To UBound(holes, 1)
+    Dim skHole, f2dHole, circle1, rad, hx, hy, dia
+    hx  = CDbl(holes(i,0))
+    hy  = CDbl(holes(i,1))
+    dia = CDbl(holes(i,2))
+    rad = dia / 2
+
+    Set skHole = sketches1.Add(XY)
+    Set f2dHole = skHole.OpenEdition()
+    Set circle1 = f2dHole.CreateCircle(hx, hy, rad)
+    skHole.CloseEdition
+    part.Update
+
+    Dim pocket1, depth
+    depth = thk ' cut through
+    Set pocket1 = shapeFactory.AddNewPocket(skHole, depth)
+    part.Update
+  Next
+
+  ' Optional save:
+  ' partDocument.SaveAs "C:\Users\Public\Documents\AI_Generated_Part.CATPart"
+  ' part.Update
+
+End Sub
